@@ -1,0 +1,147 @@
+<html>
+<head>
+<title>Traffic Rider Game</title>
+<style>
+    body{
+        margin:0;
+        overflow:hidden;
+        background:#222;
+    }
+
+    #gameArea{
+        width:400px;
+        height:100vh;
+        background:#444;
+        margin:auto;
+        position:relative;
+        overflow:hidden;
+        border-left:5px solid white;
+        border-right:5px solid white;
+    }
+
+    .laneLine{
+        width:8px;
+        height:80px;
+        background:white;
+        position:absolute;
+        left:196px;
+    }
+
+    #bike{
+        width:40px;
+        height:70px;
+        background:cyan;
+        position:absolute;
+        bottom:20px;
+        left:180px;
+        border-radius:10px;
+    }
+
+    .traffic{
+        width:40px;
+        height:70px;
+        background:orange;
+        position:absolute;
+        top:-100px;
+        border-radius:10px;
+    }
+
+    #score{
+        position:absolute;
+        top:10px;
+        left:10px;
+        color:white;
+        font-size:20px;
+    }
+</style>
+</head>
+<body>
+
+<div id="gameArea">
+    <div id="score">Score: 0</div>
+    <div id="bike"></div>
+</div>
+
+<script>
+let bike = document.getElementById("bike");
+let gameArea = document.getElementById("gameArea");
+let scoreDisplay = document.getElementById("score");
+
+let bikeX = 180;
+let speed = 6;
+let score = 0;
+
+let traffic = document.createElement("div");
+traffic.classList.add("traffic");
+traffic.style.left = Math.random() * 350 + "px";
+gameArea.appendChild(traffic);
+
+let trafficY = -100;
+
+// Lane lines
+let laneLines = [];
+for(let i=0;i<5;i++){
+    let line = document.createElement("div");
+    line.classList.add("laneLine");
+    line.style.top = (i*150) + "px";
+    gameArea.appendChild(line);
+    laneLines.push(line);
+}
+
+document.addEventListener("keydown", function(e){
+    if(e.key === "ArrowLeft" && bikeX > 0){
+        bikeX -= 20;
+    }
+    if(e.key === "ArrowRight" && bikeX < 360){
+        bikeX += 20;
+    }
+    bike.style.left = bikeX + "px";
+});
+
+function moveLane(){
+    laneLines.forEach(line=>{
+        let top = parseInt(line.style.top);
+        top += speed;
+        if(top > window.innerHeight){
+            top = -100;
+        }
+        line.style.top = top + "px";
+    });
+}
+
+function moveTraffic(){
+    trafficY += speed;
+    if(trafficY > window.innerHeight){
+        trafficY = -100;
+        traffic.style.left = Math.random()*350 + "px";
+        score++;
+        scoreDisplay.innerText = "Score: " + score;
+    }
+    traffic.style.top = trafficY + "px";
+
+    // Collision Detection
+    let bikeRect = bike.getBoundingClientRect();
+    let trafficRect = traffic.getBoundingClientRect();
+
+    if(
+        bikeRect.left < trafficRect.right &&
+        bikeRect.right > trafficRect.left &&
+        bikeRect.top < trafficRect.bottom &&
+        bikeRect.bottom > trafficRect.top
+    ){
+        alert("Game Over! Score: " + score);
+        location.reload();
+    }
+}
+
+function gameLoop(){
+    moveLane();
+    moveTraffic();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
